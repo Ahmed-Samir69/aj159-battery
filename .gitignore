@@ -1,0 +1,5 @@
+__pycache__/
+# Personal readings and settings
+history.csv
+settings.json
+*.log
