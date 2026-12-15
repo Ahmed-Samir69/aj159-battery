@@ -32,6 +32,13 @@ k32.CloseHandle.argtypes = [C.c_void_p]
 hid.HidD_GetPreparsedData.argtypes = [C.c_void_p, C.c_void_p]
 hid.HidD_FreePreparsedData.argtypes = [C.c_void_p]
 hid.HidP_GetCaps.argtypes = [C.c_void_p, C.c_void_p]
+hid.HidP_GetCaps.restype = C.c_long
+# These return a one-byte BOOLEAN. Read as a full int, stray bits can make a failure look like success.
+hid.HidD_GetPreparsedData.restype = C.c_ubyte
+hid.HidD_FreePreparsedData.restype = C.c_ubyte
+hid.HidD_GetProductString.restype = C.c_ubyte
+HIDP_STATUS_SUCCESS = 0x00110000
+problems = []  # why caps() failed, for the "Check my mouse" report
 
 
 def paths():
@@ -58,14 +65,22 @@ def open_path(path, access=0xC0000000):
 
 
 def caps(path):
+    """The device's page, usage and report sizes, or None if Windows will not say."""
     handle = open_path(path, 0)
     if handle is None:
+        problems.append(f"open failed, error {C.get_last_error()}")
         return None
     data = C.c_void_p()
     result = None
-    if hid.HidD_GetPreparsedData(handle, C.byref(data)):
-        result = CAPS()
-        hid.HidP_GetCaps(data, C.byref(result))
+    if not hid.HidD_GetPreparsedData(handle, C.byref(data)):
+        problems.append(f"GetPreparsedData failed, error {C.get_last_error()}")
+    else:
+        found = CAPS()
+        status = hid.HidP_GetCaps(data, C.byref(found))
+        if status == HIDP_STATUS_SUCCESS:
+            result = found
+        else:
+            problems.append(f"GetCaps status {status & 0xFFFFFFFF:08X}")
         hid.HidD_FreePreparsedData(data)
     k32.CloseHandle(handle)
     return result

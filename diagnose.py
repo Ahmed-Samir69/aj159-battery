@@ -16,7 +16,8 @@ import hid
 import mice
 import mouse
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
+MOUSE_VIDS = {"249a", "248a", "1d57"}  # makers whose vendor channels are safe to listen to
 ISSUES = "https://github.com/Ahmed-Samir69/aj159-battery/issues/new"
 LISTEN_SECONDS = 20
 BG, CARD, INK, MUTED, LINE = "#0d0d0d", "#1a1a19", "#ffffff", "#a5a49c", "#3987e5"
@@ -53,20 +54,24 @@ def describe(i):
 
 
 def is_vendor_channel(i):
-    return i["in"] > 0 and (i["page"] >= 0xFF00 or i["page"] == 0x000A or (i["page"], i["usage"]) == (1, 0))
+    if i["in"] == 0:
+        # Windows gave no details. Only listen to makers known to be mice, never to a keyboard.
+        return i["page"] == 0 and i["vid"] in MOUSE_VIDS
+    return i["page"] >= 0xFF00 or i["page"] == 0x000A or (i["page"], i["usage"]) == (1, 0)
 
 
 def listen(i, seconds, seen):
     """Collects the distinct messages one vendor channel sends on its own."""
+    size = i["in"] or 64
     handle = mouse.k32.CreateFileW(i["path"], 0x80000000, 3, None, 3, 0x40000000, None)
     if handle in (None, C.c_void_p(-1).value):
         seen.append("could not open (another program may be using it)")
         return
     end = time.monotonic() + seconds
     while time.monotonic() < end and len(seen) < 15:
-        buffer = C.create_string_buffer(i["in"])
+        buffer = C.create_string_buffer(size)
         left = max(int((end - time.monotonic()) * 1000), 1)
-        if mouse._transfer(mouse.k32.ReadFile, handle, buffer, left, i["in"]):
+        if mouse._transfer(mouse.k32.ReadFile, handle, buffer, left, size):
             text = buffer.raw[:32].hex(" ")
             if text not in seen:
                 seen.append(text)
@@ -103,10 +108,15 @@ def build_report(progress=lambda text: None):
     """Returns (advice, report). Takes about half a minute."""
     progress("Asking the mouse for its battery...")
     result = mice.read_battery()
+    hid.problems.clear()
     found = interfaces()
+    unreadable = sum(1 for i in found if i["in"] == 0 and i["page"] == 0)
     lines = [f"Mouse Battery {VERSION}, Windows {platform.version()}",
              f"Result: {(*result, mice.name) if result else 'no battery found'}",
-             f"Bluetooth LE mice: {len(bluetooth.mouse_addresses())}", "", "Devices:"]
+             f"Bluetooth LE mice: {len(bluetooth.mouse_addresses())}",
+             f"Devices Windows would not describe: {unreadable} of {len(found)}"]
+    lines += sorted(set(hid.problems))[:5]
+    lines += ["", "Devices:"]
     lines += [describe(i) for i in found] or ["none"]
 
     channels = [(i, []) for i in found if is_vendor_channel(i)]
