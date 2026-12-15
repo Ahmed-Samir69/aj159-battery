@@ -1,6 +1,16 @@
-# AJ159 Battery
+# Mouse Battery
 
-A small Windows tray app that shows the battery level of the Ajazz AJ159 wireless mouse.
+A small Windows tray app that shows the battery level of your wireless mouse.
+
+## Supported mice
+
+| Mouse | Connection | Status |
+|---|---|---|
+| Ajazz AJ159 | 2.4 GHz receiver and cable | Tested |
+| Attack Shark R1 and others on receiver `1D57:FA60` | 2.4 GHz receiver | **Experimental, not tried on real hardware** |
+| Bluetooth Low Energy mice that report a battery to Windows | Bluetooth | **Experimental, not tried on real hardware** |
+
+No app can read every mouse, because each brand reports its battery in its own way. If yours is experimental or missing, please open an issue with the model and what you see.
 
 ![Battery window](docs/popup.png)
 
@@ -45,7 +55,7 @@ Left-click the tray icon to open the window. Right-click it for the settings.
 - With the mouse switched off, the receiver keeps answering with the last level.
 - The time left is a rough figure. It appears after a few percent of use.
 
-## How it reads the battery
+## How it reads the AJ159
 
 I found no public documentation, so this was worked out from the replies the mouse sends the AJAZZ Driver.
 
@@ -63,6 +73,11 @@ The app writes a 33-byte report to interface `MI_02`, starting `00 10 00 01` (re
 It only reads. Nothing on the mouse is changed.
 
 This is an unofficial project, not connected to Ajazz.
+
+## Other mice
+
+- **Attack Shark:** the app only listens to what the receiver sends. The format comes from [mouse-battery-tray](https://github.com/incconutwo/mouse-battery-tray), [attack-shark-r1](https://github.com/jlucaso1/attack-shark-r1) and [Attack-Shark-Battery-KDE](https://github.com/Kxinha/Attack-Shark-Battery-KDE). They disagree on the level scale and the charging flag, so check the number against your mouse. On the cable alone, no level is shown.
+- **Bluetooth:** the app shows the value Windows already holds. Windows does not say whether the mouse is charging.
 
 ## License
 

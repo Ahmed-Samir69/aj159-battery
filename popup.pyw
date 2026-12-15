@@ -9,7 +9,7 @@ import history
 
 BG, CARD, INK, MUTED, GRID, LINE, BAND = "#0d0d0d", "#1a1a19", "#ffffff", "#a5a49c", "#2c2c2a", "#3987e5", "#262238"
 CHARGE, LOW = "#a596ff", "#ff6b6b"
-TITLE = "AJ159 Battery"
+TITLE = "Mouse Battery"
 RANGES = (("24 hours", 24), ("7 days", 168), ("All", 0))
 
 

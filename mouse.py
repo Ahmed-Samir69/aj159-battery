@@ -31,13 +31,13 @@ k32.GetOverlappedResult.argtypes = [C.c_void_p, C.c_void_p, C.c_void_p, W.BOOL]
 k32.CancelIoEx.argtypes = [C.c_void_p, C.c_void_p]
 
 
-def _transfer(function, handle, buffer, timeout_ms):
+def _transfer(function, handle, buffer, timeout_ms, size=REPORT):
     """Runs one read or write, giving up after timeout_ms. Returns True on success."""
     event = k32.CreateEventW(None, True, False, None)
     ov = OVERLAPPED(hEvent=event)
     done = W.DWORD()
     try:
-        if not function(handle, buffer, REPORT, None, C.byref(ov)):
+        if not function(handle, buffer, size, None, C.byref(ov)):
             if C.get_last_error() != 997:  # ERROR_IO_PENDING
                 return False
             if k32.WaitForSingleObject(event, timeout_ms) != 0:

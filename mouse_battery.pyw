@@ -1,4 +1,4 @@
-"""Tray icon showing the Ajazz AJ159 battery level."""
+"""Tray icon showing a wireless mouse's battery level."""
 import ctypes
 import os
 import subprocess
@@ -12,10 +12,9 @@ import pystray
 from PIL import Image, ImageDraw, ImageFont
 
 import history
+import mice
 
-from mouse import read_battery
-
-NAME = "AJ159 Battery"
+NAME = "Mouse Battery"
 REFRESH_SECONDS = 30
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALUE = "AJ159Battery"
@@ -73,7 +72,7 @@ def watch(icon):
     while not stop.is_set():
         wake.clear()
         try:
-            result = read_battery()
+            result = mice.read_battery()
         except OSError:
             result = None
         # While charging the percentage is meaningless, so only the charging state is compared.
@@ -91,13 +90,13 @@ def watch(icon):
         low = history.low_level()
         if result and result[1]:
             icon.icon = draw_charging()
-            icon.title = "AJ159: charging (level shows after unplugging)"
+            icon.title = f"{mice.name}: charging (level shows after unplugging)"
             last = None
             warned = False
         elif result:
             last = result[0]
             icon.icon = draw(last, False)
-            icon.title = f"AJ159: {last}% - {history.estimate_text(history.load())}"[:127]
+            icon.title = f"{mice.name}: {last}% - {history.estimate_text(history.load())}"[:127]
             if last <= low and not warned:
                 icon.notify(f"Battery is at {last}%. Time to charge.", NAME)
                 warned = True
@@ -105,7 +104,7 @@ def watch(icon):
                 warned = False
         else:
             icon.icon = draw(last, True)
-            icon.title = "AJ159: not responding" + (f" (last {last}%)" if last else "")
+            icon.title = f"{mice.name}: not responding" + (f" (last {last}%)" if last else "")
         wake.wait(REFRESH_SECONDS)
 
 

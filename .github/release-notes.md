@@ -1,4 +1,4 @@
-Battery level for the Ajazz AJ159 mouse, in the Windows tray.
+Your wireless mouse battery level, in the Windows tray.
 
 ## Install
 
@@ -9,6 +9,8 @@ Battery level for the Ajazz AJ159 mouse, in the Windows tray.
 
 Windows may show "Windows protected your PC" because the exe is not code-signed. If you trust it, choose **More info**, then **Run anyway**. You can also run it from the source code instead.
 
-## Tested on
+## Supported mice
 
-One AJ159 on its 2.4 GHz receiver and cable. Other AJ159 variants are untested.
+- Ajazz AJ159: tested
+- Attack Shark R1 (receiver `1D57:FA60`): experimental, not tried on real hardware
+- Bluetooth LE mice that report a battery to Windows: experimental, not tried on real hardware
