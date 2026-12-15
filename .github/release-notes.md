@@ -9,6 +9,10 @@ Your wireless mouse battery level, in the Windows tray.
 
 Windows may show "Windows protected your PC" because the exe is not code-signed. If you trust it, choose **More info**, then **Run anyway**. You can also run it from the source code instead.
 
+## Not working?
+
+Right-click the tray icon and pick **Check my mouse**. It says what to try and makes a report to send.
+
 ## Supported mice
 
 - Ajazz AJ159: tested

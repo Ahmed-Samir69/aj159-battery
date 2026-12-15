@@ -76,7 +76,7 @@ class Popup:
             self.changes.insert("end", f"{t:%b %d  %H:%M}   ")
             self.changes.insert("end", text + "\n", tag)
         if not rows:
-            self.changes.insert("end", "No readings yet")
+            self.changes.insert("end", "No readings yet.\nRight-click the tray icon\nand pick Check my mouse.")
         self.changes.configure(state="disabled")
 
     def chart(self, rows, low):

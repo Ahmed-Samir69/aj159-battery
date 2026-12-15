@@ -48,6 +48,10 @@ pythonw mouse_battery.pyw
 
 Left-click the tray icon to open the window. Right-click it for the settings.
 
+## Not working?
+
+Right-click the tray icon and pick **Check my mouse**. It says what to try and makes a report you can paste into a [new issue](https://github.com/Ahmed-Samir69/aj159-battery/issues/new). The report lists your USB input devices and the messages the mouse maker's channels send. It does not record typing, clicks or movement.
+
 ## Good to know
 
 - Tested with one AJ159 on its 2.4 GHz receiver (USB `249A:5C2F`) and on its cable (`248A:5C2E`). The other USB IDs in the code come from the AJAZZ Driver's device list and are untested.

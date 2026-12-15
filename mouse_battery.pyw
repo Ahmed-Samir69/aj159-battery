@@ -153,7 +153,11 @@ def selftest():
 
     draw(50, False)
     draw_charging()
+    import diagnose
+
+    diagnose.describe(diagnose.interfaces()[0]) if diagnose.interfaces() else None
     root = tkinter.Tk()
+    diagnose.Window(tkinter.Toplevel(root))
     popup.Popup(root, os.path.join(tempfile.gettempdir(), "aj159-no-history.csv"))
     root.update()
     root.destroy()
@@ -165,6 +169,11 @@ def main():
 
         popup.main()
         return
+    if "--check" in sys.argv:
+        import diagnose
+
+        diagnose.main()
+        return
     if "--selftest" in sys.argv:
         selftest()
         return
@@ -175,6 +184,7 @@ def main():
     menu = pystray.Menu(
         pystray.MenuItem("Show battery", lambda: show_popup(), default=True),
         pystray.MenuItem("Refresh now", lambda: wake.set()),
+        pystray.MenuItem("Check my mouse", lambda: subprocess.Popen(launch_args("--check"))),
         pystray.MenuItem("Warn me at", pystray.Menu(*map(warning_item, history.LEVELS))),
         pystray.MenuItem("Start with Windows", lambda: toggle_startup(), checked=starts_with_windows),
         pystray.MenuItem("Quit", quit_app),
