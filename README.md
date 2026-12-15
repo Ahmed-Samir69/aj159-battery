@@ -57,3 +57,7 @@ The app writes a 33-byte report to interface `MI_02`, starting `00 10 00 01` (re
 It only reads. Nothing on the mouse is changed.
 
 This is an unofficial project, not connected to Ajazz.
+
+## License
+
+[MIT](LICENSE)
