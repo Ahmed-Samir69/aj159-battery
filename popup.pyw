@@ -139,7 +139,7 @@ def place(root):
     root.geometry(f"+{area.right - width - 24}+{area.bottom - height - 48}")
 
 
-def main():
+def main(path=history.CSV):
     ctypes.windll.user32.SetProcessDPIAware()
     # A second click brings the open window forward instead of opening another.
     ctypes.windll.kernel32.CreateMutexW(None, False, "AJ159BatteryPopup")
@@ -149,7 +149,7 @@ def main():
         ctypes.windll.user32.SetForegroundWindow(window)
         return
     root = tk.Tk()
-    Popup(root, sys.argv[1] if len(sys.argv) > 1 else history.CSV)
+    Popup(root, path)
     place(root)
     root.attributes("-topmost", True)
     root.after(300, lambda: root.attributes("-topmost", False))
@@ -158,4 +158,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])

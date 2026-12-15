@@ -21,7 +21,13 @@ A small Windows tray app that shows the battery level of the Ajazz AJ159 wireles
 
 The pictures use sample data.
 
-## Install
+## Download
+
+Get **AJ159Battery.exe** from the [latest release](https://github.com/Ahmed-Samir69/aj159-battery/releases/latest) and double-click it. No Python needed. Its history and settings are kept in `%LOCALAPPDATA%\AJ159Battery`.
+
+The exe is not code-signed, so Windows may warn you the first time. If you trust it, choose **More info**, then **Run anyway**.
+
+## Run from source
 
 You need Windows and Python 3.
 

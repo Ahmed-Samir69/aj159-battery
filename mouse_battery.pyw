@@ -3,6 +3,7 @@ import ctypes
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import winreg
@@ -18,7 +19,18 @@ NAME = "AJ159 Battery"
 REFRESH_SECONDS = 30
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 VALUE = "AJ159Battery"
-COMMAND = f'"{os.path.join(os.path.dirname(sys.executable), "pythonw.exe")}" "{os.path.abspath(__file__)}"'
+FROZEN = getattr(sys, "frozen", False)  # running as the released exe
+
+
+def launch_args(*extra):
+    """The command that starts this app again."""
+    if FROZEN:
+        return [sys.executable, *extra]
+    pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    return [pythonw, os.path.abspath(__file__), *extra]
+
+
+COMMAND = " ".join(f'"{a}"' for a in launch_args())
 
 wake = threading.Event()
 stop = threading.Event()
@@ -125,8 +137,7 @@ def warning_item(level):
 
 def show_popup():
     # A separate process, because the tray icon already owns this one's main thread.
-    popup = os.path.join(os.path.dirname(os.path.abspath(__file__)), "popup.pyw")
-    subprocess.Popen([os.path.join(os.path.dirname(sys.executable), "pythonw.exe"), popup])
+    subprocess.Popen(launch_args("--popup"))
 
 
 def quit_app(icon):
@@ -135,7 +146,29 @@ def quit_app(icon):
     icon.stop()
 
 
+def selftest():
+    """Used by the release build: draws the icons and the window without needing a mouse."""
+    import tkinter
+
+    import popup
+
+    draw(50, False)
+    draw_charging()
+    root = tkinter.Tk()
+    popup.Popup(root, os.path.join(tempfile.gettempdir(), "aj159-no-history.csv"))
+    root.update()
+    root.destroy()
+
+
 def main():
+    if "--popup" in sys.argv:
+        import popup
+
+        popup.main()
+        return
+    if "--selftest" in sys.argv:
+        selftest()
+        return
     # Only one copy at a time.
     ctypes.windll.kernel32.CreateMutexW(None, False, "AJ159BatteryTray")
     if ctypes.windll.kernel32.GetLastError() == 183:

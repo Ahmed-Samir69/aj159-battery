@@ -3,8 +3,14 @@ import csv
 import datetime
 import json
 import os
+import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+# The exe unpacks itself to a temporary folder, so its data goes somewhere that lasts.
+if getattr(sys, "frozen", False):
+    HERE = os.path.join(os.environ["LOCALAPPDATA"], "AJ159Battery")
+    os.makedirs(HERE, exist_ok=True)
+else:
+    HERE = os.path.dirname(os.path.abspath(__file__))
 CSV = os.path.join(HERE, "history.csv")
 FIELDS = ["time", "percent", "charging", "start"]
 MIN_DROP = 3  # percent of observed use before an estimate is shown
